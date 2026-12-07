@@ -47,13 +47,23 @@ committed; result files keep ids and verdicts only.
 
 **Caveats, stated plainly.**
 
-- Existence and metadata only. veripaper's flags cover: identifier does not
-  exist, no confident match in the free indexes, **none** of the listed
-  authors on the matched record, retraction. It does **not** check venue,
-  year, pages/volume, or a partly wrong author list, and it does not compare
-  the entry's title with the record behind an embedded DOI. References that
-  are wrong only in those fields are misses by design — they are counted as
-  misses anyway.
+- Existence and metadata only. Through the 2026-10-22 public-dataset runs,
+  veripaper's flags cover: identifier does not exist, no confident match in
+  the free indexes, **none** of the listed authors on the matched record,
+  retraction. Those runs did **not** check venue, year, pages/volume, or a
+  partly wrong author list, and they did not compare the entry's title with
+  the record behind an embedded DOI. References that are wrong only in those
+  fields are counted as misses anyway.
+- **Update 2026-12-05.** The live checker (verifycites /papers,
+  szzxli/verifycites after [PR #57](https://github.com/szzxli/verifycites/pull/57))
+  also compares listed author surnames. It flags an author mismatch when the
+  cited first-author surname is not on the record, or when two or more
+  surnames are compared and fewer than half appear on the record. Comparison
+  is surname-only: a wrong given name with a matching surname is missed (see
+  `P3-R55` in the 2026-12-05 GESIS self-test below). `et al.`, group or
+  corporate authors, and truncated registry lists are not flagged as
+  mismatches. Venue, pages/volume, and the title behind an embedded DOI are
+  still not checked.
 - `UNVERIFIED` is counted as flagged, so web pages, software, standards and
   model cards (no scholarly record exists) show up as false alarms. That is
   the honest cost of the label; a user still has to check them by hand.
@@ -61,6 +71,11 @@ committed; result files keep ids and verdicts only.
   registries, shared egress IP, run-to-run variation: re-run before quoting.
 - First-party run of third-party data: we chose the datasets, the input
   rendering and the flag mapping (fixed above before scoring).
+
+**Current GESIS / Badalova & Mayr numbers** are the 2026-12-05 self-test
+after the generated block (gold v1.0.0: 28/33 flagged, 15/71 false alarms).
+The generated block below is the earlier 2026-10-22 run (22/33, 15/71) and
+is left unchanged, including the study's published five-tool figures.
 
 <!-- PUBLIC:BEGIN -->
 ### 1. Badalova & Mayr (2026) manual verification set — the July 2026 study's own data
@@ -142,34 +157,99 @@ Reference strings that ICLR 2026 program chairs listed when desk-rejecting submi
 Run: `d8eab718592b2e1e5ea0fb221c3dce2af4c347cb`, Node v20.19.2, fresh vm context + empty cache per item; started 2026-10-22T04:17:49+00:00, last verdict 2026-10-22T04:22:56+00:00 (UTC). Sample: stratified random, 50 per stratum, mulberry32 seed 20261021 — 50 of 807 items scored. Raw: `public/results/veripaper_web_iclr_per50.jsonl` (every attempt), sampled ids in `.meta.json`.
 <!-- PUBLIC:END -->
 
-**Reading the public numbers** (qualitative; the figures are in the
-generated block above):
+### Update 2026-12-05: GESIS gold v1.0.0 self-test (same 104 references)
 
-- **Real references are rarely flagged when they are scholarly works.** The
-  false alarms on the Badalova & Mayr set are mostly web pages, software,
-  model cards and standards (e.g. `P1-R2` JATS standard, `P1-R6` a Hugging
-  Face model, `P1-R17` a GitHub repository, `P3-R60` a model card) — there is
-  no scholarly record to find, so they get `UNVERIFIED`. One (`P1-R9`, a blog
-  post) matched an unrelated record and was tagged chimeric.
-- **Invented works and invented or wrong identifiers are caught well**
-  (CiteMe `FABRICATED`, CiteTracer H1 title and H5 DOI errors, most ICLR
-  desk-reject references).
-- **Errors in fields veripaper does not check are missed**, as designed:
-  venue / journal (H3, `journal`), pages / volume (H6, `pages_volume`), and
-  author lists where at least one listed author is real (most H2 and
-  `author` misses, and most Badalova & Mayr misses, e.g. `P3-R55`, where
-  one listed author matches the real paper). Year errors are caught only
-  when the year gate rejects the title match.
-- **Compared with the five tools in the July 2026 study**, veripaper sits at
-  the conservative end: fewer false alarms, lower recall. That is a trade-off,
-  not a win: the study's tools flag more of the problematic references.
-  Their numbers come from the study's own runs (June–July 2026, their
-  interfaces and settings); ours from this run — same references, different
-  time and conditions.
-- **Possible next steps** suggested by the misses: compare the entry's
-  title with the record behind an embedded DOI (would catch DOI-swap
-  errors where the authors happen to match), and flag a partial author
-  mismatch or venue mismatch as a softer warning.
+Self-test of the live checker, now at verifycites /papers, on the same
+Badalova & Mayr (2026) set used in section 1. **Gold labels: GESIS v1.0.0**
+(33 problem references, 71 verified). This is a first-party run of a public
+dataset, not a guarantee, and it is not a new run of the study's five tools.
+Those published figures stay in the 2026-10-22 table above and were not
+re-measured here.
+
+- **Code:** [szzxli/verifycites PR #57](https://github.com/szzxli/verifycites/pull/57),
+  head `433318108ec8714ecf97f7d60aa99116c80b03e3` (the head later merged to
+  `main` as `e72f552f6ec34531095542bd2085cb692dfbe747` on 2026-12-05,
+  2:25 PM America/Los_Angeles). Base was `e71bb38` (`main` after PR #55).
+- **Run:** 2026-12-05, 2:09 PM to 2:21 PM America/Los_Angeles
+  (2026-12-05T22:09:06Z to 2026-12-05T22:21:02Z). 104 of 104 items scored;
+  0 retries; 0 inconclusive. Flagged = any result other than Matched.
+- **Headline (this run):** **28/33** problem references flagged (5 missed);
+  **15/71** false alarms on verified references.
+
+| run | flagged (of 33) | missed | false alarms (of 71) |
+|---|---|---|---|
+| 2026-10-22 veripaper web @ `d8eab71` (section 1) | 22 | 11 | 15 |
+| 2026-12-04 post-#55 `main` @ `e71bb38` | 27 | 6 | 14 |
+| **2026-12-05 PR #57 @ `4333181` (this self-test)** | **28** | **5** | **15** |
+
+Missed on this run: `P1-R16`, `P2-R10`, `P3-R55`, `P3-R58`, `P3-R59`.
+
+**Design limit, stated plainly — `P3-R55`.** The cited author is
+"Sunil Reddy"; the record is "Siva Reddy". The surnames match and only the
+given name is wrong, so a surname-only comparison cannot see it. This is a
+known limit of the current check, not a scoring bug. `P3-R57` (wrong
+co-authors; overlap under half) is now flagged; that is the +1 versus the
+post-#55 run.
+
+**Remaining false alarms by cause (15), from this run:**
+
+| cause | n | ids |
+|---|---|---|
+| Lookup miss (no registry hit) | 8 | `P1-R19`, `P1-R5`, `P1-R8`, `P2-R3`, `P3-R14`, `P3-R38`, `P3-R46`, `P3-R61` |
+| Not a scholarly record (web page / standard / model card) | 4 | `P1-R17`, `P1-R2`, `P1-R6`, `P3-R60` |
+| Cited year differs from the record | 1 | `P3-R39` |
+| Year mismatch (author check skipped as group author) | 1 | `P1-R9` |
+| Author mismatch (genuine list difference; only new false alarm vs post-#55) | 1 | `P3-R18` |
+
+`P3-R18` is a genuine author-list difference that gold v1.0.0 still labels
+verified (cited Malinin, Uthoff, Heil, Li, Gales vs record Gales, Malinin,
+Mlodozeniec; 2 of 5 surnames, under half). It is therefore counted as a
+false alarm under v1.0.0. (The dataset's v1.1.0 notes relabel it as
+problematic, but this self-test is scored on v1.0.0.)
+
+**Reading the public numbers** (qualitative; 2026-10-22 figures are in the
+generated block above; current GESIS figures are in the 2026-12-05
+self-test):
+
+- **Real scholarly references are still the ones least often flagged, but
+  not every false alarm is a non-scholarly work.** On the 2026-12-05 GESIS
+  gold v1.0.0 self-test, 4 of 15 false alarms are web pages, standards or
+  model cards with no scholarly record (e.g. `P1-R2` JATS standard, `P1-R6` a
+  Hugging Face model, `P1-R17` a GitHub repository, `P3-R60` a model card).
+  8 of 15 are lookup misses (no registry hit). The remaining three are a
+  cited year that differs from the record (`P3-R39`), a year mismatch where
+  the author check was skipped as a group author (`P1-R9`), and a genuine
+  author-list difference that gold v1.0.0 still labels verified (`P3-R18`).
+- **Identifiers and works that cannot be matched in the indexes are still
+  the categories the 2026-10-22 public runs caught most reliably**
+  (CiteMe's problem class in the table above, CiteTracer H1 title and H5
+  DOI errors, most ICLR desk-reject references). Those three datasets were
+  not re-run on 2026-12-05; their figures above are unchanged from 2026-10-22.
+- **Errors in fields the checker does not fully check are still missed.**
+  Venue / journal (H3, `journal`) and pages / volume (H6, `pages_volume`)
+  were not in scope on 2026-10-22 and are still not checked. Author lists
+  are now compared by surname (verifycites PR #57): first-author surname
+  missing from the record, or fewer than half of the compared surnames in
+  common, is flagged. A wrong given name with a matching surname is still
+  missed — that is why `P3-R55` (Sunil Reddy cited vs Siva Reddy on the
+  record) remains a miss. Year errors are caught only when a year check
+  runs and rejects the match.
+- **Compared with the five tools in the July 2026 study**, the 2026-10-22
+  veripaper run sits at the conservative end: fewer false alarms, lower
+  recall. That is a trade-off, not a win: the study's tools flag more of the
+  problematic references. Their numbers come from the study's own runs
+  (June–July 2026, their interfaces and settings) and are copied unchanged
+  from the table above; ours in that table are from the 2026-10-22 run —
+  same references, different time and conditions. The 2026-12-05 self-test
+  (28/33 flagged, 15/71 false alarms) is a later first-party run of the
+  same GESIS gold v1.0.0 labels, not a re-run of those five tools.
+- **What changed, and what is still open.** A partial author-list check
+  shipped in verifycites [PR #57](https://github.com/szzxli/verifycites/pull/57)
+  (surname-only, with the `P3-R55` limit above). Still open: compare the
+  entry's title with the record behind an embedded DOI (DOI-swap errors
+  where the surnames happen to match), a venue check, and a clearer label
+  for non-scholarly items so web pages, standards and model cards are not
+  counted the same way as a missed scholarly record.
 
 
 ### Datasets considered: licences and decisions
