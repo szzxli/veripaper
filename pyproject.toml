@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veripaper"
-version = "0.1.0"
-description = "Open-source academic paper tool: idea to publishable, with claim-level verification"
+version = "0.2.0"
+description = "Citation-existence checker for AI-written research drafts: verifies each citation against CrossRef, arXiv and other registries, with honest labels"
 requires-python = ">=3.10"
 dependencies = ["requests"]
 
@@ -19,3 +19,7 @@ packages = ["veripaper", "veripaper.verify", "veripaper.data"]
 
 [tool.setuptools.package-data]
 "veripaper.data" = ["*.yaml"]
+
+[project.urls]
+Homepage = "https://verifycites.com/papers/"
+Repository = "https://github.com/szzxli/veripaper"

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use veripaper in your research workflow, please cite it as below."
+title: "veripaper — citation-existence checker for AI-written research drafts"
+type: software
+authors:
+  - name: "szzxli"
+repository-code: "https://github.com/szzxli/veripaper"
+url: "https://verifycites.com/papers/"
+license: MIT
+version: 0.2.0
+date-released: 2026-12-28
+abstract: >-
+  Checks whether each citation in a research draft exists in public
+  registries (CrossRef, arXiv, Semantic Scholar and more), whether the
+  identifier matches the record, and whether it is retracted, with honest
+  labels instead of a flat yes/no. Web app runs entirely in the browser;
+  Python CLI gates .bib files in CI.
+keywords:
+  - citation-checker
+  - academic-integrity
+  - hallucinated-references
+  - fact-checking

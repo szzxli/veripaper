@@ -2,6 +2,10 @@
 
 # veripaper — citation-existence checker for AI-written research drafts
 
+[![tests](https://github.com/szzxli/veripaper/actions/workflows/tests.yml/badge.svg)](https://github.com/szzxli/veripaper/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+
 > **Your AI wrote the draft. Did each citation resolve and match?** veripaper, for researchers, checks whether each cited paper exists in public registries, whether the identifier matches the record, whether it is retracted, and, as a first-pass screen, whether the cited abstract supports the claim. Free and open source (MIT).
 >
 > **▶ Live demo:** https://verifycites.com/papers/?ref=gh-veripaper — paste a draft or upload .docx/.pdf; everything runs in your browser, nothing is uploaded.
@@ -119,13 +123,13 @@ verify (iron rules 3 and 5).
    failure mode entirely.
 6. **Lightweight by design**: verification is database lookups, not model training.
    The heaviest operation is an HTTP GET. No GPU farms required to check a citation.
-7. **Nuance over binary** (from r/PhD feedback): a reference can be real, relevant,
+7. **Nuance over binary**: a reference can be real, relevant,
    and still not support the specific claim. Claim-level verification must report
    *which parts* are supported — "supports the method claim, silent on the
    generalization, weaker sample than implied" — with quotes, never a flat yes/no.
    Today's `[CITED]` label is the honest placeholder for this until then.
 
-## Quickstart (v0.1)
+## Quickstart
 
 ```bash
 pip install -e .
@@ -133,6 +137,10 @@ python -m veripaper ground draft.md --out report.md
 ```
 
 Input: paper markdown. Output: claim-by-claim verification report.
+
+Try it on the bundled sample (one real citation, one fabricated DOI,
+clearly labeled): `python -m veripaper ground examples/draft.md --out report.md`
+— see [examples/](examples/).
 
 **BibTeX input.** Give it a `.bib` instead (`python -m veripaper ground refs.bib --out report.md`,
 or paste/upload the `.bib` in the web app) and every entry is checked by DOI /
